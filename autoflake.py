@@ -462,9 +462,11 @@ class FilterMultilineImport(PendingFix):
                 for i, (module, template) in enumerate(templates)
             )
 
-            # Fix the edge case: inline parenthesis + just one surviving import
+            # Fix the edge case: inline parenthesis + just one surviving import.
+            # A trailing comma is only valid inside the parentheses, so it
+            # has to go away together with them.
             if self.parenthesized and any(ch not in fixed for ch in "()"):
-                fixed = fixed.strip(string.whitespace + "()") + ending
+                fixed = fixed.strip(string.whitespace + "(),") + ending
 
         # Replace empty imports with a "pass" statement
         empty = len(fixed.strip(string.whitespace + "\\(),")) < 1

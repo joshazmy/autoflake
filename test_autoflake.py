@@ -3253,6 +3253,28 @@ class MultilineFromImportTests(unittest.TestCase):
             "from re import (subn)\n",
         )
 
+    def test_just_one_import_left_with_trailing_comma(self) -> None:
+        self.unused = ["module.b"]
+        self.assert_fix(
+            [
+                "from module import (a, b,)\n",
+            ],
+            "from module import a\n",
+        )
+        self.assert_fix(
+            [
+                "from module import (b, a, )\n",
+            ],
+            "from module import a\n",
+        )
+        self.assert_fix(
+            [
+                "from module import (a,\n",
+                "                    b,)\n",
+            ],
+            "from module import a\n",
+        )
+
     def test_no_empty_imports(self) -> None:
         self.unused = ["lib" + str(x) for x in (1, 3, 4)]
         self.assert_fix(
