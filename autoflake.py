@@ -28,6 +28,7 @@ import collections
 import difflib
 import fnmatch
 import io
+import keyword
 import logging
 import os
 import pathlib
@@ -813,8 +814,11 @@ def is_literal_or_name(value: str) -> bool:
         return True
 
     # Support removal of variables on the right side. But make sure
-    # there are no dots, which could mean an access of a property.
-    return re.match(r"^\w+\s*$", value) is not None
+    # there are no dots, which could mean an access of a property, and
+    # that it is not a keyword such as a bare ``yield``.
+    return re.match(r"^\w+\s*$", value) is not None and not keyword.iskeyword(
+        value.strip(),
+    )
 
 
 def useless_pass_line_numbers(

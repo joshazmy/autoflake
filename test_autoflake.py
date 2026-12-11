@@ -1125,6 +1125,22 @@ def main() -> None:
             ),
         )
 
+    def test_fix_code_with_unused_variable_from_bare_yield(self) -> None:
+        """Keep the yield so the function stays a generator."""
+        self.assertEqual(
+            """\
+def gen():
+    yield
+""",
+            autoflake.fix_code(
+                """\
+def gen():
+    x = yield
+""",
+                remove_unused_variables=True,
+            ),
+        )
+
     def test_fix_code_with_unused_variables_drop_rhs(self) -> None:
         self.assertEqual(
             """\
@@ -1964,6 +1980,10 @@ def func11() -> None:
 
         self.assertFalse(autoflake.is_literal_or_name("xyz.prop"))
         self.assertFalse(autoflake.is_literal_or_name(" "))
+
+    def test_is_literal_or_name_with_keyword(self) -> None:
+        self.assertFalse(autoflake.is_literal_or_name("yield"))
+        self.assertFalse(autoflake.is_literal_or_name("yield\n"))
 
     def test_is_literal_or_name_with_unhashable_types(self) -> None:
         """Should not crash on set literals containing unhashable types."""
